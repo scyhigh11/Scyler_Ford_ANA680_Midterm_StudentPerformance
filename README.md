@@ -1,32 +1,48 @@
-# ANA 680 Midterm – Student Performance Classification
+# ANA 680 – Midterm Part 2
+## Student Performance Classification Using Flask and CI/CD
 
-This academic project trains a multiclass classifier using the math, reading, and writing scores from the assigned Students Performance in Exams dataset. Its output is one of the dataset's anonymous race/ethnicity categories (group A–E). The purpose is to demonstrate Flask inference and CI/CD, not to establish anyone's race or ethnicity.
+**Student:** Scyler Ford  
+**Instructor:** Dr. Daniel Smith  
+**University:** National University
 
-## Dataset and results
+## Project Overview
 
-- Original source: [Students Performance in Exams (Kaggle, spscientist)](https://www.kaggle.com/datasets/spscientist/students-performance-in-exams).
-- Download source for the supplied CSV: [public GitHub mirror](https://github.com/GauravSahani1417/Kaggle-Datasets/blob/master/StudentsPerformance.csv).
-- The exact downloaded file is in `data/StudentsPerformance.csv`. Its SHA-256 is recorded in `model/metrics.json`. The mirror contains the expected headers and 1,000 records; independent byte-for-byte comparison with Kaggle was not performed.
-- 1,000 valid records; no missing values or invalid scores. Five anonymous target classes: A (89), B (190), C (319), D (262), E (140).
-- The ONLY predictors used are math score, reading score, and writing score (whole numbers, 0–100). Other dataset columns are excluded.
-- An 80/20 grouped stratified split (800 training, 200 test) keeps identical score triples in the same partition, preventing the 22 repeated input triples from crossing splits. Five-fold grouped stratified cross-validation on the training set selects the model. Random seed = 42.
+This project develops and deploys a multiclass machine learning model using student math, reading, and writing scores to predict the anonymous race/ethnicity categories in the assigned dataset.
 
-| Model | Mean CV accuracy |
+Flask was used to create the web application, and GitHub Actions was used to automate testing and deployment to Render. Render was selected as an alternative to Heroku following the instructor's December 14 announcement.
+
+## Project Links
+
+- GitHub: https://github.com/scyhigh11/Scyler_Ford_ANA680_Midterm_StudentPerformance
+- Live application: https://scyler-ford-ana680-midterm.onrender.com
+
+## Dataset and Methodology
+
+The Students Performance in Exams dataset contains 1,000 records. The three input features are math, reading, and writing scores. The target variable contains five anonymous race/ethnicity categories, labeled Groups A through E.
+
+The dataset was divided into 800 training records and 200 testing records. Identical score combinations were grouped to prevent them from appearing across training and testing partitions.
+
+Five-fold cross-validation was used to compare classification algorithms.
+
+| Model | Cross-validation accuracy |
 |---|---:|
-| Majority-class baseline | 32.00% |
-| Logistic regression | **34.25%** |
-| RBF SVM | 33.88% |
-| KNN (k=15) | 30.75% |
-| Random forest | 30.50% |
-| Gradient boosting | 31.62% |
+| Logistic Regression | 34.25% |
+| SVM (RBF) | 33.88% |
+| K-Nearest Neighbors | 30.75% |
+| Random Forest | 30.50% |
+| Gradient Boosting | 31.62% |
 
-Selected model: multinomial logistic regression with standard scaling in a single saved scikit-learn pipeline.
+Logistic Regression was selected based on its cross-validation performance.
 
-- Held-out test accuracy: **34.50%** (69/200); majority-class baseline: **31.50%** (63/200).
-- Held-out balanced accuracy: **25.98%**; baseline: **20.00%**.
-- Confusion matrix (actual rows, predicted columns, in group A–E order):
+## Model Evaluation
 
-| Actual / predicted | A | B | C | D | E |
+- Test accuracy: 34.50%
+- Majority-class baseline accuracy: 31.50%
+- Balanced test accuracy: 25.98%
+
+### Confusion Matrix
+
+| Actual / Predicted | A | B | C | D | E |
 |---|---:|---:|---:|---:|---:|
 | A | 0 | 0 | 11 | 5 | 2 |
 | B | 0 | 0 | 31 | 5 | 2 |
@@ -34,76 +50,89 @@ Selected model: multinomial logistic regression with standard scaling in a singl
 | D | 0 | 0 | 32 | 15 | 6 |
 | E | 0 | 0 | 12 | 8 | 8 |
 
-The model only modestly beats the baseline and correctly predicts none of the held-out group A and group B examples. The classes overlap in their exam scores. Anonymous labels must not be mapped to real demographic identities; the model must not be used for real student identification, admissions, grading, or other decisions about people.
+## Application Files
 
-## Repository structure
+- train_model.py – Model training and evaluation
+- app.py – Flask application
+- schema.py – Feature definitions
+- templates/index.html – User input form
+- static/style.css – Application styling
+- model/student_performance_model.pkl – Saved model
+- requirements.txt – Python dependencies
+- Procfile – Application startup configuration
+- tests/test_app.py – Automated tests
+- .github/workflows/deploy.yml – CI/CD configuration
 
-- `data/StudentsPerformance.csv` – provided dataset
-- `train_model.py` – commented preprocessing, grouped splits, model comparison, training and evaluation
-- `schema.py` – shared feature order and target labels
-- `model/student_performance_model.pkl` – fitted scaler/classifier pipeline (only load this trusted project artifact)
-- `model/metrics.json` – model comparison, holdout metrics and sample predictions
-- `app.py` – Flask user input validation, inference, HTML response and health endpoint
-- `templates/index.html` – input form
-- `static/style.css` – application styling
-- `tests/test_app.py` – automated validation and functional tests
-- `requirements.txt`, `.python-version` and `Procfile` – runtime and dependencies
-- `.github/workflows/deploy.yml` – continuous integration and deployment
+## Running Locally
 
-## Run locally
+Using Python 3.12, create a virtual environment and install the required dependencies.
 
-On Windows, open a terminal in the extracted project directory. If using Anaconda Prompt, create a Python 3.12 environment first:
-
-```bat
-conda create -n ana680-midterm python=3.12 -y
-conda activate ana680-midterm
+```bash
 python -m venv .venv
+```
+
+Activate the environment on Windows:
+
+```bash
 .venv\Scripts\activate
+```
+
+Run the following commands:
+
+```bash
 python -m pip install -r requirements.txt
 python train_model.py
 python -m unittest discover -s tests -v
 python app.py
 ```
 
-On Linux or macOS, use Python 3.12, create the virtual environment with `python3.12 -m venv .venv`, and activate with `source .venv/bin/activate`. Then run the pip, training, test, and app commands above.
+Open http://localhost:5000 in a browser.
 
-Open http://localhost:5000. Example hypothetical score triples (math, reading, writing):
+## CI/CD Deployment
 
-| Scores | Model prediction |
+The GitHub Actions workflow automatically installs dependencies, runs application tests, retrains the model, and verifies its functionality.
+
+After the tests pass, the workflow triggers deployment to Render using a securely stored repository secret.
+
+## Deployment Results
+
+The application was successfully deployed on December 19, 2026.
+
+| Verification | Result |
 |---|---|
-| 70, 75, 80 | Group D |
-| 45, 50, 55 | Group C |
+| Automated application tests | 7/7 passed |
+| GitHub Actions testing job | Successful |
+| GitHub Actions deployment job | Successful |
+| Total workflow duration | 46 seconds |
+| Render deployment duration | 1 minute 7 seconds |
+| Deployment trigger | Deploy Hook |
+| Application status | Live |
 
-These are demonstration outputs rather than validated demographic identifications.
+### Sample Predictions
 
-## Deploy using GitHub Actions and Render
+| Math | Reading | Writing | Model prediction |
+|---:|---:|---:|---|
+| 70 | 75 | 80 | Group D |
+| 45 | 50 | 55 | Group C |
 
-The December 14 course announcement permits Render as a comparable alternative to Heroku. This project retains Flask, GitHub Actions CI/CD, model training, and a Procfile. Use a **separate** repository and free service from the breast cancer assignment.
+Both hypothetical examples were tested successfully using the live application.
 
-1. Create the GitHub repository `ANA680-Midterm-StudentPerformance` with branch `main`. Upload the **contents of the extracted project folder** at the repository root, not the ZIP or an enclosing folder. If uploading via the browser, verify the hidden `.github/workflows/deploy.yml` file exists after upload. If missing, create it manually and paste the contents of the original workflow file.
-2. On Render, create a new **Web Service** connected to this new GitHub repository. Grant access to this repository as needed.
-3. Configure:
-   - Runtime: Python 3; branch: main; root directory: blank
-   - Build command: `pip install -r requirements.txt`
-   - Start command: `gunicorn --workers 1 --bind 0.0.0.0:$PORT app:app`
-   - Compute: Free ($0/month); do not select paid services.
-   - Health check path: `/health` (in Settings).
-4. After initial deployment, set Render Auto-Deploy to Off so GitHub Actions controls deployments.
-5. Copy the **new service's** Deploy Hook from Render Settings → Deploy. In the new GitHub repository, create an Actions repository secret named `RENDER_DEPLOY_HOOK_URL` with that hook as its value. Do not share or commit the secret. Do not reuse the breast cancer project's hook.
-6. Run the workflow from GitHub Actions on main. The test job installs dependencies, verifies the committed model and application, retrains, and verifies again. When tests pass, the deploy job requests deployment of the tested Git commit via the Render hook.
-7. Confirm both GitHub jobs succeeded, then verify Render's Deploys page shows a successful **Deploy Hook** deployment for the same commit. Confirm the public site displays predictions for the two examples and the health endpoint works.
-8. Verify a subsequent push automatically triggers GitHub Actions. Update this README with the actual public URLs and observed deployment results once verified.
+## Limitations
 
-The free service may take time to wake after inactivity. Keep it available through grading. Do not upgrade or spend money; ask the instructor first if the free plan cannot be used.
+The model's relatively low accuracy demonstrates that academic scores alone are insufficient to reliably predict race or ethnicity. No actual racial identities are assigned to the anonymous dataset categories. The model is intended strictly for educational demonstration and must not be used for decisions about students.
 
-## Verification status
-
-Development verification: local training completed and all seven automated tests passed. Gunicorn HTTP smoke tests confirmed both example predictions, the health endpoint, and rejection of an out-of-range score. GitHub Actions and remote hosting have **not yet been verified** for this midterm. The initial workflow may fail its deploy step until the repository secret is configured. If that occurs, keep the log and rerun after configuring the hook. A successful hook request does not by itself mean Render has completed its build.
+Render's free service may take additional time to load after periods of inactivity.
 
 ## References
 
-- Original dataset: https://www.kaggle.com/datasets/spscientist/students-performance-in-exams
-- CSV mirror: https://github.com/GauravSahani1417/Kaggle-Datasets/blob/master/StudentsPerformance.csv
-- Render Flask deployment: https://render.com/docs/deploy-flask
-- Deploy hooks: https://render.com/docs/deploy-hooks
-- GitHub Actions: https://docs.github.com/en/actions
+Original dataset:
+https://www.kaggle.com/datasets/spscientist/students-performance-in-exams
+
+Dataset download mirror:
+https://github.com/GauravSahani1417/Kaggle-Datasets/blob/master/StudentsPerformance.csv
+
+Render documentation:
+https://render.com/docs/deploy-flask
+
+GitHub Actions documentation:
+https://docs.github.com/en/actions
