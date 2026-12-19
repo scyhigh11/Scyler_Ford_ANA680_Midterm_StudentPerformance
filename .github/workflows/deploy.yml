@@ -1,0 +1,57 @@
+name: Flask CI and Render deployment
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: student-performance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Test committed model and Flask application
+        run: python -m unittest discover -s tests -v
+
+      - name: Retrain and verify model
+        run: |
+          python train_model.py
+          python -m unittest discover -s tests -v
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request deployment of tested commit
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          set -eu
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "Set the RENDER_DEPLOY_HOOK_URL repository secret before deployment."
+            exit 1
+          fi
+          code=$(curl --silent --show-error --output render-response.json --write-out '%{http_code}' --get --data-urlencode "ref=$GITHUB_SHA" "$RENDER_DEPLOY_HOOK_URL")
+          case "$code" in
+            200|202) echo "Render accepted the deployment request (HTTP $code)." ;;
+            *) echo "Render rejected the deployment request (HTTP $code)." ; exit 1 ;;
+          esac
+          echo "Verify the requested commit becomes live in Render."
