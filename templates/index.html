@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Performance | ANA 680 Midterm</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page">
+    <header>
+      <p class="course">ANA 680 · Midterm</p>
+      <h1>Student performance classifier</h1>
+      <p class="intro">Enter three hypothetical exam scores to see the model's predicted anonymous dataset group (A–E).</p>
+    </header>
+    <section class="panel" aria-label="Model input">
+      <form method="post">
+        <div class="fields">
+          {% for name, label in fields %}
+          <label for="{{ name }}">{{ label }}
+            <input id="{{ name }}" name="{{ name }}" type="number" min="0" max="100" step="1" required
+                   placeholder="0–100" value="{{ values.get(name, '') }}">
+          </label>
+          {% endfor %}
+        </div>
+        <button type="submit">Run prediction</button>
+      </form>
+      {% if error %}
+        <div class="error" role="alert">{{ error }}</div>
+      {% endif %}
+      {% if prediction %}
+        <div class="result" role="status">
+          <span>Predicted dataset category</span>
+          <strong>{{ prediction }}</strong>
+          <p>This is a model output, not an identification of a person's race or ethnicity.</p>
+        </div>
+      {% endif %}
+      <div class="metrics">
+        <div><span>Held-out accuracy</span><strong>{{ accuracy }}</strong></div>
+        <div><span>Majority-class baseline</span><strong>{{ baseline }}</strong></div>
+      </div>
+      <aside>Educational demonstration only. Scores do not establish a person's race or ethnicity. Do not enter real student records or use this model for admissions, grading, or other decisions about people.</aside>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,133 @@
+{
+  "source_file": "StudentsPerformance.csv",
+  "source_sha256": "ade5869dba8b2d3e2b96379359fb2f61cb0308e8394d9b1ba37e174cfe3bee69",
+  "original_rows": 1000,
+  "usable_rows": 1000,
+  "removed_rows": 0,
+  "features": [
+    "math score",
+    "reading score",
+    "writing score"
+  ],
+  "target": "race/ethnicity",
+  "labels": [
+    "group A",
+    "group B",
+    "group C",
+    "group D",
+    "group E"
+  ],
+  "class_counts": {
+    "group A": 89,
+    "group B": 190,
+    "group C": 319,
+    "group D": 262,
+    "group E": 140
+  },
+  "duplicate_score_triples_after_first": 22,
+  "random_state": 42,
+  "train_rows": 800,
+  "test_rows": 200,
+  "split": "First fold of five-fold StratifiedGroupKFold; groups are identical score triples",
+  "cross_validation_folds": 5,
+  "cross_validation": {
+    "Majority-class baseline": {
+      "mean_accuracy": 0.32,
+      "std_accuracy": 0.0025,
+      "mean_balanced_accuracy": 0.2
+    },
+    "Logistic Regression": {
+      "mean_accuracy": 0.3425,
+      "std_accuracy": 0.03566336,
+      "mean_balanced_accuracy": 0.25308967
+    },
+    "SVM (RBF)": {
+      "mean_accuracy": 0.33875,
+      "std_accuracy": 0.00918559,
+      "mean_balanced_accuracy": 0.23207447
+    },
+    "KNN (k=15)": {
+      "mean_accuracy": 0.3075,
+      "std_accuracy": 0.0144698,
+      "mean_balanced_accuracy": 0.2349756
+    },
+    "Random Forest": {
+      "mean_accuracy": 0.305,
+      "std_accuracy": 0.02284458,
+      "mean_balanced_accuracy": 0.22485306
+    },
+    "Gradient Boosting": {
+      "mean_accuracy": 0.31625,
+      "std_accuracy": 0.0292083,
+      "mean_balanced_accuracy": 0.23336071
+    }
+  },
+  "selected_model": "Logistic Regression",
+  "test_accuracy": 0.345,
+  "test_balanced_accuracy": 0.2597783767595089,
+  "baseline_test_accuracy": 0.315,
+  "baseline_test_balanced_accuracy": 0.2,
+  "confusion_matrix": [
+    [
+      0,
+      0,
+      11,
+      5,
+      2
+    ],
+    [
+      0,
+      0,
+      31,
+      5,
+      2
+    ],
+    [
+      0,
+      1,
+      46,
+      11,
+      5
+    ],
+    [
+      0,
+      0,
+      32,
+      15,
+      6
+    ],
+    [
+      0,
+      0,
+      12,
+      8,
+      8
+    ]
+  ],
+  "example_predictions": [
+    {
+      "scores": [
+        70,
+        75,
+        80
+      ],
+      "label": "group D"
+    },
+    {
+      "scores": [
+        95,
+        95,
+        95
+      ],
+      "label": "group D"
+    },
+    {
+      "scores": [
+        45,
+        50,
+        55
+      ],
+      "label": "group C"
+    }
+  ]
+}
